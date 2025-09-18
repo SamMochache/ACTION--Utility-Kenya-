@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: [3.11]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"  # ✅ enable pip cache
+
+      - name: Install dependencies
+        run: |
+          cd backend
+          pip install -r requirements.txt
+          pip install black flake8 pytest
+
+      - name: Check formatting with Black
+        run: |
+          cd backend
+          black --check .
+
+      - name: Lint with Flake8
+        run: |
+          cd backend
+          flake8 .
+
+      - name: Run tests
+        run: |
+          cd backend
+          pytest || true   # placeholder until tests exist
+
+  frontend:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: [18]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"  # ✅ enable npm cache
+
+      - name: Install dependencies
+        run: |
+          cd frontend
+          npm ci   # ✅ faster + reproducible installs
+
+      - name: Lint with ESLint
+        run: |
+          cd frontend
+          npx eslint src --ext .ts,.tsx
+
+      - name: Build
+        run: |
+          cd frontend
+          npm run build

@@ -1,0 +1,8 @@
+[tool.black]
+line-length = 88
+target-version = ["py311"]   # match your Python version, e.g. 3.11
+
+[tool.flake8]
+max-line-length = 88
+extend-ignore = ["E203", "W503"]  # ignore rules that conflict with Black
+exclude = ["migrations", "__pycache__", "venv"]

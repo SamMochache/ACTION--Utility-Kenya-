@@ -1,0 +1,11 @@
+virtual environments
+thread/
+
+environments variables
+.env
+
+database files
+*.sqlite3
+
+pycache files
+__pycache__/
